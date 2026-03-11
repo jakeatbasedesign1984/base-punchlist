@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q4 Studio Optimization — Punch List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #000000;
+      --white: #ffffff;
+      --red: #cc3529;
+      --gray-50: #fafafa;
+      --gray-100: #f4f4f4;
+      --gray-200: #e8e8e8;
+      --gray-300: #d0d0d0;
+      --gray-400: #aaaaaa;
+      --gray-500: #888888;
+      --gray-600: #666666;
+      --gray-800: #2a2a2a;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--white);
+      color: var(--black);
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .site-header {
+      background: var(--black);
+      color: var(--white);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .site-header h1 {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .header-tag {
+      font-size: 10px;
+      color: var(--gray-500);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .btn-export {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+      background: none;
+      border: 1px solid #333;
+      padding: 5px 12px;
+      border-radius: 2px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .btn-export:hover { border-color: var(--white); color: var(--white); }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 40px;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 18px 32px 18px 0;
+      margin-right: 32px;
+      border-right: 1px solid var(--gray-200);
+    }
+
+    .stat-item:last-child { border-right: none; }
+
+    .stat-number {
+      font-size: 28px;
+      font-weight: 300;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .stat-number.red { color: var(--red); }
+    .stat-number.muted { color: var(--gray-400); }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* ── FILTERS ── */
+    .filters {
+      padding: 14px 40px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid var(--gray-200);
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-size: 10px;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-right: 2px;
+      flex-shrink: 0;
+    }
+
+    .filter-pill {
+      padding: 4px 11px;
+      border-radius: 2px;
+      border: 1px solid var(--gray-200);
+      background: var(--white);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.12s;
+      font-family: inherit;
+      color: var(--gray-600);
+      letter-spacing: 0.01em;
+      line-height: 1.6;
+    }
+
+    .filter-pill:hover { border-color: var(--black); color: var(--black); }
+    .filter-pill.active { background: var(--black); color: var(--white); border-color: var(--black); }
+    .filter-pill.status-stalled.active { background: var(--red); border-color: var(--red); }
+
+    .filter-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--gray-200);
+      margin: 0 8px;
+      flex-shrink: 0;
+    }
+
+    .focus-select {
+      padding: 4px 28px 4px 11px;
+      border: 1px solid var(--gray-200);
+      border-radius: 2px;
+      background: var(--white);
+      font-size: 11px;
+      font-family: inherit;
+      color: var(--gray-600);
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23aaa' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      transition: border-color 0.12s;
+      line-height: 1.6;
+    }
+
+    .focus-select:hover, .focus-select:focus { border-color: var(--black); color: var(--black); }
+
+    .lead-select {
+      padding: 4px 28px 4px 11px;
+      border: 1px solid var(--gray-200);
+      border-radius: 2px;
+      background: var(--white);
+      font-size: 11px;
+      font-family: inherit;
+      color: var(--gray-600);
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23aaa' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      transition: border-color 0.12s;
+      line-height: 1.6;
+    }
+
+    .lead-select:hover, .lead-select:focus { border-color: var(--black); color: var(--black); }
+
+    .search-input {
+      padding: 4px 12px;
+      border: 1px solid var(--gray-200);
+      border-radius: 2px;
+      font-size: 11px;
+      font-family: inherit;
+      outline: none;
+      width: 200px;
+      transition: border-color 0.12s;
+      color: var(--black);
+    }
+
+    .search-input:focus { border-color: var(--black); }
+    .search-input::placeholder { color: var(--gray-400); }
+
+    .filter-count {
+      margin-left: auto;
+      font-size: 10px;
+      color: var(--gray-400);
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+    }
+
+    /* ── MAIN CONTENT ── */
+    .main { padding: 0 40px 80px; }
+
+    /* ── MANDATE SECTION ── */
+    .mandate-section { margin-top: 48px; }
+    .mandate-section.hidden { display: none; }
+
+    .mandate-header {
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--black);
+    }
+
+    .mandate-num {
+      font-size: 38px;
+      font-weight: 300;
+      letter-spacing: -0.04em;
+      color: var(--gray-300);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .mandate-title {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .mandate-stats {
+      margin-left: auto;
+      display: flex;
+      gap: 12px;
+    }
+
+    .mandate-stat {
+      font-size: 10px;
+      color: var(--gray-500);
+      letter-spacing: 0.04em;
+    }
+
+    .mandate-stat span {
+      font-weight: 600;
+      color: var(--black);
+    }
+
+    /* ── TABLE ── */
+    table { width: 100%; border-collapse: collapse; }
+
+    thead th {
+      text-align: left;
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gray-500);
+      padding: 12px 16px 12px 0;
+      border-bottom: 1px solid var(--gray-200);
+      white-space: nowrap;
+    }
+
+    tbody tr.item-row {
+      border-bottom: 1px solid var(--gray-200);
+      cursor: pointer;
+      transition: background 0.08s;
+    }
+
+    tbody tr.item-row:hover { background: var(--gray-50); }
+    tbody tr.item-row.expanded { background: var(--gray-50); }
+    tbody tr.item-row.filtered-out { display: none; }
+
+    tbody td {
+      padding: 11px 16px 11px 0;
+      vertical-align: middle;
+    }
+
+    /* Col widths */
+    .col-leads  { width: 80px; }
+    .col-focus  { width: 150px; }
+    .col-project { width: 130px; }
+    .col-action { }
+    .col-status { width: 110px; }
+    .col-date   { width: 88px; }
+    .col-toggle { width: 28px; text-align: right; }
+
+    /* Lead badges */
+    .leads-wrap { display: flex; flex-wrap: wrap; gap: 3px; }
+
+    .lead-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--gray-200);
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--gray-600);
+      flex-shrink: 0;
+      title: attr(data-name);
+    }
+
+    /* Lead-specific colors */
+    .lead-MN { background: #dce8ff; color: #2a4a8a; }
+    .lead-AC { background: #fde8e8; color: #8a2a2a; }
+    .lead-JP { background: #e0f0e0; color: #2a5a2a; }
+    .lead-GC { background: #e8e0f8; color: #4a2a8a; }
+    .lead-ML { background: #fff0d8; color: #7a4a10; }
+    .lead-RG { background: #e8f4f8; color: #2a5a6a; }
+    .lead-CB { background: #f0f8e8; color: #3a5a2a; }
+    .lead-JW { background: #f8e8f4; color: #6a2a5a; }
+    .lead-HL { background: #fdf4e0; color: #6a5020; }
+
+    /* Status badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 2px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+      transition: opacity 0.12s;
+      position: relative;
+    }
+
+    .status-badge:hover::after {
+      content: 'click to change';
+      position: absolute;
+      bottom: calc(100% + 4px);
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      background: var(--black);
+      color: var(--white);
+      padding: 2px 6px;
+      border-radius: 2px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .s-complete     { background: var(--black); color: var(--white); }
+    .s-in-progress  { background: var(--white); color: var(--black); border: 1px solid var(--black); }
+    .s-not-started  { background: var(--gray-100); color: var(--gray-500); border: 1px solid var(--gray-200); }
+    .s-stalled      { background: var(--red); color: var(--white); }
+    .s-none         { background: var(--gray-100); color: var(--gray-400); border: 1px dashed var(--gray-200); }
+
+    /* Focus tag */
+    .focus-tag {
+      font-size: 11px;
+      color: var(--gray-600);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 140px;
+    }
+
+    /* Project name */
+    .project-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--black);
+    }
+
+    /* Action text */
+    .action-text { font-size: 12px; line-height: 1.45; }
+
+    /* Date */
+    .date-text {
+      font-size: 11px;
+      color: var(--gray-500);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Toggle icon */
+    .toggle-icon {
+      font-size: 10px;
+      color: var(--gray-300);
+      display: inline-block;
+      transition: transform 0.2s, color 0.15s;
+      line-height: 1;
+    }
+
+    .item-row.expanded .toggle-icon { transform: rotate(180deg); color: var(--gray-500); }
+    .toggle-icon.no-detail { opacity: 0; pointer-events: none; }
+
+    /* ── DETAIL ROW ── */
+    tr.detail-row { display: none; background: var(--gray-50); }
+    tr.detail-row.visible { display: table-row; }
+
+    td.detail-cell {
+      padding: 0;
+    }
+
+    .detail-inner {
+      padding: 16px 24px 20px 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+
+    .detail-block {
+      padding: 0 24px 0 0;
+    }
+
+    .detail-block + .detail-block {
+      border-left: 1px solid var(--gray-200);
+      padding-left: 24px;
+      padding-right: 0;
+    }
+
+    .detail-block h4 {
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gray-400);
+      margin-bottom: 8px;
+    }
+
+    .detail-block p {
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--gray-800);
+      white-space: pre-wrap;
+    }
+
+    .detail-block .empty {
+      color: var(--gray-400);
+      font-style: italic;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      padding: 64px 0;
+      text-align: center;
+      color: var(--gray-400);
+      font-size: 13px;
+    }
+
+    .empty-state p { margin-top: 6px; font-size: 11px; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--black);
+      color: var(--white);
+      padding: 8px 20px;
+      border-radius: 2px;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transition: all 0.25s;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>Q4 Studio Optimization &mdash; Punch List</h1>
+  <div class="header-right">
+    <span class="header-tag">Base &middot; Internal</span>
+    <button class="btn-export" onclick="exportCSV()">Export CSV</button>
+  </div>
+</header>
+
+<div class="stats-bar" id="statsBar"></div>
+
+<div class="filters">
+  <span class="filter-label">Status</span>
+  <button class="filter-pill active" data-status="all">All</button>
+  <button class="filter-pill" data-status="Complete">Complete</button>
+  <button class="filter-pill" data-status="In progress">In Progress</button>
+  <button class="filter-pill" data-status="Not started">Not Started</button>
+  <button class="filter-pill status-stalled" data-status="Stalled">Stalled</button>
+
+  <div class="filter-divider"></div>
+  <span class="filter-label">Focus</span>
+  <select class="focus-select" id="focusFilter">
+    <option value="all">All Areas</option>
+  </select>
+
+  <div class="filter-divider"></div>
+  <span class="filter-label">Lead</span>
+  <select class="lead-select" id="leadFilter">
+    <option value="all">All Leads</option>
+  </select>
+
+  <div class="filter-divider"></div>
+  <input type="text" class="search-input" id="searchInput" placeholder="Search actions, projects...">
+
+  <span class="filter-count" id="filterCount"></span>
+</div>
+
+<main class="main" id="mainContent"></main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+
+const MANDATES = [
+  { id: '01', title: 'Broaden BD efforts' },
+  { id: '02', title: 'Optimize resources' },
+  { id: '03', title: 'Proactive BD across the team' },
+];
+
+const ITEMS = [
+  // ── MANDATE 01 ──
+  { id: 1,  mandate: '01', leads: ['Mirek Nisenbaum', 'Adriana Ciravegna'], focusArea: 'BD: Upsell',    project: 'LLM Offering',     action: 'Transition ownership of product packaging from project leads to BD', status: 'Complete',    date: '2026-03-09', notes: '', nextSteps: '' },
+  { id: 2,  mandate: '01', leads: ['Jake Post', 'Geoff Cook'],              focusArea: 'BD: Upsell',    project: 'LLM Offering',     action: 'BD to formalize product offer',                                      status: 'Not started', date: '2026-03-11', notes: 'BD to review docs and formalize offer', nextSteps: 'Follow up meeting later this week [BD team to make a plan w/ Caroline as PM and articulate timeline/deadline]' },
+  { id: 3,  mandate: '01', leads: ['Mirek Nisenbaum', 'Adriana Ciravegna'], focusArea: 'BD: Upsell',    project: 'LLM Offering',     action: 'Anonymize report for case study/client share purposes',              status: 'Complete',    date: '2026-03-11', notes: '', nextSteps: '' },
+  { id: 4,  mandate: '01', leads: ['Mirek Nisenbaum'],                      focusArea: 'BD: Outreach',  project: 'Digital TIB',      action: 'Remobilize updates, complete by 10/13',                              status: 'In progress', date: '',           notes: '', nextSteps: '' },
+  { id: 5,  mandate: '01', leads: ['Min Lew'],                              focusArea: 'BD: Upsell',    project: 'LLM Offering',     action: 'ML to prepare questions for LLM, prep interview for strategy tool',  status: 'In progress', date: '2026-03-17', notes: '', nextSteps: 'ML to follow up' },
+  { id: 6,  mandate: '01', leads: ['Geoff Cook'],                           focusArea: 'BD: Ops',       project: 'Pantzer',          action: 'Decide next steps, confirm whether NYC takes, define timeline',       status: 'In progress', date: '',           notes: 'GVA originally as lead, completed corporate ID\nNYC to pick up second half of job:\n– Brand ID for properties (The Point) — feel like Panzer corp ID but consumer facing\n– Website for Panzer the firm', nextSteps: 'GC+HL+JP to follow up on timing/team/planning' },
+  { id: 7,  mandate: '01', leads: ['Geoff Cook', 'Jake Post'],              focusArea: 'BD: Ops',       project: 'WSA',              action: 'Brand Arch pitch/POV effort: determine plan and brief',              status: 'In progress', date: '',           notes: 'Submitted revised proposal\nKANAL Case Study\nBrand Arch Pitch — net new thoughts on how we address in the project', nextSteps: '' },
+  { id: 8,  mandate: '01', leads: ['Mirek Nisenbaum', 'Adriana Ciravegna', 'Jeffrey Waldman'], focusArea: 'BD: Upsell', project: 'The Shade Store', action: 'Digi scope',                                    status: 'In progress', date: '',           notes: '', nextSteps: '' },
+  { id: 9,  mandate: '01', leads: ['Mirek Nisenbaum'],                      focusArea: 'BD: Upsell',    project: 'Once Held',        action: 'Dev scope',                                                          status: 'In progress', date: '',           notes: 'Meeting w/ founder today to advance convo', nextSteps: '' },
+  { id: 10, mandate: '01', leads: ['Mirek Nisenbaum'],                      focusArea: 'BD: Upsell',    project: "Murray's",         action: 'AI Search Enhancement',                                              status: 'In progress', date: '',           notes: 'Started discussion, client interested but some concerns (ongoing conversation)', nextSteps: '' },
+  { id: 11, mandate: '01', leads: ['Mirek Nisenbaum'],                      focusArea: 'BD: Upsell',    project: 'Fitz',             action: 'Perception research as addition to brand strategy',                  status: 'In progress', date: '',           notes: 'Good first meeting, very early stage but in progress', nextSteps: '' },
+  { id: 12, mandate: '01', leads: ['Geoff Cook'],                           focusArea: 'BD: Outreach',  project: 'Sweetgreen',       action: '',                                                                    status: '',            date: '',           notes: '', nextSteps: '' },
+
+  // ── MANDATE 02 ──
+  { id: 13, mandate: '02', leads: ['Ross Gendels'],                         focusArea: 'Project Ops: Resourcing', project: 'Kagoshima / Hotta', action: 'Mobilize parallel strategy + visual process',          status: 'In progress', date: '2026-03-09', notes: '', nextSteps: '' },
+  { id: 14, mandate: '02', leads: ['Ross Gendels'],                         focusArea: 'Project Ops: Resourcing', project: 'Kagoshima / Hotta', action: 'Agree internal timeline',                              status: 'Stalled',     date: '2026-03-09', notes: 'Interviews delayed, strategy stalled', nextSteps: 'To circulate and validate (RG to chase w/ TV)\nRISK: client delay — flag internal issue and possible delay indications\nRG: request TV to organize meeting w ML+GC [how hard ball do we want to be]; understand resourcing implications' },
+  { id: 15, mandate: '02', leads: ['Jake Post'],                            focusArea: 'Project Ops: Margin',     project: 'Kagoshima / Hotta', action: 'Establish and agree target margin',                    status: 'Stalled',     date: '',           notes: '', nextSteps: 'JP to organize mtg w ML to align' },
+  { id: 16, mandate: '02', leads: ['Carlos Bocai'],                         focusArea: 'Project Ops: Resourcing', project: 'SPIRIT',            action: 'Establish timeline and key deadlines',                 status: 'In progress', date: '',           notes: 'Monday mtg to plan for tasting+post-tasting\nBrainstorm pres next week + 2 weeks of work\nWT as primary, JiP when available', nextSteps: 'CB to remain aware of Kagoshima fluctuations' },
+  { id: 17, mandate: '02', leads: ['Carlos Bocai'],                         focusArea: 'Project Ops: Resourcing', project: 'SPIRIT',            action: 'Agree resourcing plan',                                status: 'Complete',    date: '',           notes: '', nextSteps: '' },
+  { id: 18, mandate: '02', leads: ['Ross Gendels'],                         focusArea: 'Project Ops: Resourcing', project: 'HiHi Case',         action: 'Identify motion person',                               status: 'Not started', date: '2026-03-11', notes: 'Need to regroup on creative before identified', nextSteps: '' },
+  { id: 19, mandate: '02', leads: ['Ross Gendels'],                         focusArea: 'Project Ops: Resourcing', project: 'HiHi Case',         action: 'Establish internal timeline/deadline',                  status: 'In progress', date: '2026-03-11', notes: 'Plan needed internally\nRealign internally on brief\nDecide what design we use', nextSteps: '3/16 regroup — RG to work w VV on clear agenda [given truncated time]; extend as possible' },
+  { id: 20, mandate: '02', leads: ['Jeffrey Waldman'],                      focusArea: 'Project Ops: Resourcing', project: 'Shade Store',       action: 'Condense timeline with added resources (Nicolo) + client deadlines', status: 'In progress', date: '', notes: 'Successfully accelerated timeline!', nextSteps: 'JW to share reflections on how the process is going w all 3 disciplines' },
+  { id: 21, mandate: '02', leads: ['Jeffrey Waldman'],                      focusArea: 'Project Ops: Margin',     project: 'MFA Merch',         action: "Cut days from concept work; free internal WT time before pres",    status: 'In progress', date: '', notes: "Tight schedule MFA couldn't work within, but set strict internal deadline", nextSteps: '' },
+  { id: 22, mandate: '02', leads: ['Jake Post', 'Harry Laverty'],           focusArea: 'Project Ops: Margin',     project: 'ALL',               action: 'Establish regular margin monitoring and reporting protocol',        status: 'Not started', date: '', notes: '', nextSteps: 'HL+JP to regroup and follow up with rec' },
+  { id: 23, mandate: '02', leads: ['Mirek Nisenbaum', 'Jake Post'],         focusArea: 'Project Ops: Margin',     project: 'Once Held',         action: 'Establish and agree target margin',                                 status: 'Not started', date: '', notes: '', nextSteps: 'JP to organize meeting w MN to decide (then inform ML)' },
+  { id: 24, mandate: '02', leads: ['Mirek Nisenbaum', 'Jake Post'],         focusArea: 'Project Ops: Margin',     project: 'Fitz',              action: 'Establish and agree target margin',                                 status: 'Not started', date: '', notes: 'On hold while contractual details are sorted', nextSteps: '' },
+  { id: 25, mandate: '02', leads: ['Harry Laverty'],                        focusArea: 'Visibility',              project: 'Flora',             action: 'Streamline comms process for launch post',                          status: 'Complete',    date: '2026-03-10', notes: '', nextSteps: '' },
+  { id: 26, mandate: '02', leads: ['Harry Laverty', 'Ross Gendels'],        focusArea: 'Project Ops: Resourcing', project: 'Flora',             action: 'Time box launch social post design time to 2 days',                 status: 'In progress', date: '2026-03-10', notes: '', nextSteps: '' },
+  { id: 27, mandate: '02', leads: ['Harry Laverty', 'Ross Gendels'],        focusArea: 'Project Ops: Margin',     project: 'Visa',              action: 'Mobilize guidelines and template phase early and in parallel',      status: 'Not started', date: '', notes: '', nextSteps: '' },
+  { id: 28, mandate: '02', leads: ['Jake Post', 'Min Lew'],                 focusArea: 'Project Ops: Margin',     project: 'Annual Budget',     action: 'Planning for next FY',                                              status: 'Not started', date: '', notes: '', nextSteps: '' },
+  { id: 29, mandate: '02', leads: ['Ross Gendels'],                         focusArea: 'Project Ops: Resourcing', project: 'Global Pro Bono',   action: 'Mobilize and align team/plan',                                      status: 'In progress', date: '2026-03-11', notes: 'Sea Watch selected\nPlanning and resourcing needed next', nextSteps: 'RG to follow up' },
+  { id: 30, mandate: '02', leads: ['Ross Gendels'],                         focusArea: 'Project Ops: Resourcing', project: 'Global Exco Wkshp', action: 'Mobilize and align team/plan',                                      status: 'Not started', date: '', notes: '', nextSteps: '' },
+
+  // ── MANDATE 03 ──
+  { id: 31, mandate: '03', leads: ['Mirek Nisenbaum', 'Geoff Cook'],        focusArea: 'BD: Outreach',    project: 'Apple Tool',         action: 'Complete POV pitch',                                                         status: 'Complete',    date: '2026-03-06', notes: 'Gen will come back', nextSteps: '' },
+  { id: 32, mandate: '03', leads: ['Carlos Bocai'],                         focusArea: 'BD: Case Studies', project: 'DashPass Case',      action: 'Set condensed deadline for case completion',                                  status: 'In progress', date: '',           notes: 'On track, aiming to wrap everything by Monday', nextSteps: 'Confirm alignment w TB 3/11\nBrief animator 3/12\nGC to input BD POV async' },
+  { id: 33, mandate: '03', leads: ['Jake Post', 'Carlos Bocai'],            focusArea: 'BD: Case Studies', project: 'KANAL TIB',          action: 'Create brand architecture-specific slides for WSA and beyond',               status: 'In progress', date: '',           notes: 'Aligning w Bruce on planning and next steps 3/11', nextSteps: 'Need timeline w/ realities of planning' },
+  { id: 34, mandate: '03', leads: ['Jake Post', 'Geoff Cook'],              focusArea: 'BD: Case Studies', project: 'Big Tech',           action: "Kick off / define brief for add'l tech case studies",                        status: 'Not started', date: '',           notes: 'Coinbase, Microsoft, etc.\nNeed Amazon work', nextSteps: 'Jake Post to schedule KO and alignment' },
+  { id: 35, mandate: '03', leads: ['Harry Laverty'],                        focusArea: 'BD: Upsell',       project: 'Visa',               action: 'Activation upsell planning + strategizing mtg',                              status: 'Complete',    date: '2026-03-10', notes: '', nextSteps: 'Tap into GC as consultant' },
+  { id: 36, mandate: '03', leads: ['Geoff Cook'],                           focusArea: 'BD: Case Studies', project: '—',                  action: 'Define + plan "ask"-specific case study variations',                          status: '',            date: '',           notes: '', nextSteps: '' },
+  { id: 37, mandate: '03', leads: ['Geoff Cook'],                           focusArea: 'BD: Outreach',     project: 'Other Monarchs',     action: 'Client outreach and intros',                                                 status: 'Stalled',     date: '2026-03-11', notes: 'Struggling to take flight', nextSteps: 'GC to stay on OM team (Fri 3/13 GC reaches out)\nDetermine action plan if intros never come to settle the bill' },
+  { id: 38, mandate: '03', leads: ['Geoff Cook'],                           focusArea: 'BD: Outreach',     project: 'Keith Miller',       action: 'Next steps',                                                                  status: 'Stalled',     date: '',           notes: "Friend of GC; his father just passed so currently on hold", nextSteps: '' },
+  { id: 39, mandate: '03', leads: ['Geoff Cook', 'Jake Post'],              focusArea: 'BD: Upsell',       project: 'ALL',                action: 'Out-of-the-box ideas for clients?',                                           status: 'Stalled',     date: '',           notes: 'Treat as opportunistic', nextSteps: 'JP+GC to come back on next steps (i.e. whether coordinate meeting to brainstorm (exco) or reprioritize)' },
+  { id: 40, mandate: '03', leads: ['Geoff Cook'],                           focusArea: 'BD: Upsell',       project: 'MFA Campaign',       action: 'Client regroup and planning meeting',                                         status: 'Complete',    date: '',           notes: '', nextSteps: '' },
+  { id: 41, mandate: '03', leads: ['Harry Laverty'],                        focusArea: 'BD: Upsell',       project: 'MFA Campaign',       action: 'Define resourcing, timing, planning, etc based on client response',           status: 'Not started', date: '',           notes: '', nextSteps: 'Internal regroup (GC, ML, MN, JW, HL) — HL to coordinate' },
+  { id: 42, mandate: '03', leads: ['Geoff Cook'],                           focusArea: 'Visibility',        project: 'Fashion & Beauty',   action: 'Rassi Conference pitch',                                                      status: 'In progress', date: '',           notes: '', nextSteps: 'GC to meet w/ BoF journalist' },
+  { id: 43, mandate: '03', leads: ['Geoff Cook'],                           focusArea: 'Visibility',        project: 'Korea',              action: 'HiHi Press push',                                                             status: 'Stalled',     date: '',           notes: 'How to proceed w Hyundai', nextSteps: 'GC to follow up on next steps (align w ML, confirm outlets, regroup w client); ML to get PR agency names in Korea and send' },
+  { id: 44, mandate: '03', leads: ['Mirek Nisenbaum'],                      focusArea: 'Visibility',        project: 'Digital',            action: 'Invited to present at futurespaces.com in June',                              status: 'In progress', date: '',           notes: '', nextSteps: '' },
+  { id: 45, mandate: '03', leads: ['Geoff Cook'],                           focusArea: 'BD: Outreach',     project: 'Fmr Clients',        action: 'Outreach to former clients (Apple, Amazon, etc.)',                            status: 'In progress', date: '',           notes: '', nextSteps: '' },
+  { id: 46, mandate: '03', leads: ['Geoff Cook'],                           focusArea: 'BD: Outreach',     project: 'Network',            action: 'Outreach to close network (i.e. Nike, etc.)',                                 status: '',            date: '',           notes: '', nextSteps: '' },
+  { id: 47, mandate: '03', leads: ['Harry Laverty'],                        focusArea: 'BD: Upsell',       project: 'Visa',               action: 'Initiate and program "stretched" ideation sessions in SF',                    status: 'In progress', date: '2026-03-10', notes: '', nextSteps: '' },
+  { id: 48, mandate: '03', leads: ['Mirek Nisenbaum'],                      focusArea: 'Visibility',        project: 'Digital',            action: '2–3 base_tests coming up',                                                    status: 'In progress', date: '',           notes: '', nextSteps: '' },
+];
+
+// ── LEAD CONFIG ───────────────────────────────────────────────────────────────
+
+const LEADS_CONFIG = {
+  'Mirek Nisenbaum':  { initials: 'MN', cls: 'lead-MN' },
+  'Adriana Ciravegna':{ initials: 'AC', cls: 'lead-AC' },
+  'Jake Post':        { initials: 'JP', cls: 'lead-JP' },
+  'Geoff Cook':       { initials: 'GC', cls: 'lead-GC' },
+  'Min Lew':          { initials: 'ML', cls: 'lead-ML' },
+  'Ross Gendels':     { initials: 'RG', cls: 'lead-RG' },
+  'Carlos Bocai':     { initials: 'CB', cls: 'lead-CB' },
+  'Jeffrey Waldman':  { initials: 'JW', cls: 'lead-JW' },
+  'Harry Laverty':    { initials: 'HL', cls: 'lead-HL' },
+};
+
+const STATUS_CYCLE = ['Not started', 'In progress', 'Complete', 'Stalled', ''];
+const STATUS_CLASS = {
+  'Complete':    's-complete',
+  'In progress': 's-in-progress',
+  'Not started': 's-not-started',
+  'Stalled':     's-stalled',
+  '':            's-none',
+};
+const STATUS_LABEL = {
+  'Complete':    'Complete',
+  'In progress': 'In Progress',
+  'Not started': 'Not Started',
+  'Stalled':     'Stalled',
+  '':            '—',
+};
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+
+const state = {
+  statusFilter: 'all',
+  focusFilter:  'all',
+  leadFilter:   'all',
+  search:       '',
+  expanded:     new Set(),
+  overrides:    JSON.parse(localStorage.getItem('punchlist_overrides') || '{}'),
+};
+
+function getStatus(item) {
+  return state.overrides[item.id] !== undefined ? state.overrides[item.id] : item.status;
+}
+
+function setStatus(item, newStatus) {
+  state.overrides[item.id] = newStatus;
+  localStorage.setItem('punchlist_overrides', JSON.stringify(state.overrides));
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+
+function formatDate(d) {
+  if (!d) return '';
+  const parts = d.split('-');
+  if (parts.length !== 3) return d;
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${months[parseInt(parts[1]) - 1]} ${parseInt(parts[2])}`;
+}
+
+function renderLeads(leads) {
+  return leads.map(l => {
+    const cfg = LEADS_CONFIG[l] || { initials: l.slice(0,2).toUpperCase(), cls: '' };
+    return `<span class="lead-badge ${cfg.cls}" title="${l}">${cfg.initials}</span>`;
+  }).join('');
+}
+
+function renderStatusBadge(status) {
+  const cls = STATUS_CLASS[status] || 's-none';
+  const lbl = STATUS_LABEL[status] || '—';
+  return `<span class="status-badge ${cls}">${lbl}</span>`;
+}
+
+function hasDetail(item) {
+  return !!(item.notes || item.nextSteps);
+}
+
+function itemMatchesFilters(item) {
+  const status = getStatus(item);
+  if (state.statusFilter !== 'all' && status !== state.statusFilter) return false;
+  if (state.focusFilter !== 'all' && item.focusArea !== state.focusFilter) return false;
+  if (state.leadFilter !== 'all' && !item.leads.includes(state.leadFilter)) return false;
+  if (state.search) {
+    const q = state.search.toLowerCase();
+    const hay = [item.action, item.project, item.focusArea, ...item.leads, item.notes, item.nextSteps].join(' ').toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+
+function renderAll() {
+  renderStats();
+  renderMandates();
+  updateFilterCount();
+}
+
+function renderStats() {
+  const counts = { total: 0, complete: 0, inProgress: 0, stalled: 0, notStarted: 0 };
+  ITEMS.forEach(item => {
+    const s = getStatus(item);
+    counts.total++;
+    if (s === 'Complete')    counts.complete++;
+    if (s === 'In progress') counts.inProgress++;
+    if (s === 'Stalled')     counts.stalled++;
+    if (s === 'Not started') counts.notStarted++;
+  });
+
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat-item">
+      <span class="stat-number">${counts.total}</span>
+      <span class="stat-label">Total Items</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number">${counts.complete}</span>
+      <span class="stat-label">Complete</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number muted">${counts.inProgress}</span>
+      <span class="stat-label">In Progress</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number muted">${counts.notStarted}</span>
+      <span class="stat-label">Not Started</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-number red">${counts.stalled}</span>
+      <span class="stat-label">Stalled</span>
+    </div>
+  `;
+}
+
+function renderMandates() {
+  const container = document.getElementById('mainContent');
+  let html = '';
+
+  MANDATES.forEach(mandate => {
+    const items = ITEMS.filter(i => i.mandate === mandate.id);
+    const visibleItems = items.filter(itemMatchesFilters);
+
+    const totalItems = items.length;
+    const completeItems = items.filter(i => getStatus(i) === 'Complete').length;
+    const pct = totalItems > 0 ? Math.round((completeItems / totalItems) * 100) : 0;
+
+    html += `
+      <section class="mandate-section${visibleItems.length === 0 ? ' hidden' : ''}" data-mandate="${mandate.id}">
+        <div class="mandate-header">
+          <span class="mandate-num">${mandate.id}</span>
+          <span class="mandate-title">${mandate.title}</span>
+          <div class="mandate-stats">
+            <span class="mandate-stat"><span>${completeItems}/${totalItems}</span> complete</span>
+            <span class="mandate-stat"><span>${pct}%</span></span>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th class="col-leads">Leads</th>
+              <th class="col-focus">Focus Area</th>
+              <th class="col-project">Project</th>
+              <th class="col-action">Action</th>
+              <th class="col-status">Status</th>
+              <th class="col-date">As At</th>
+              <th class="col-toggle"></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-${mandate.id}">
+            ${renderRows(items)}
+          </tbody>
+        </table>
+      </section>
+    `;
+  });
+
+  if (ITEMS.filter(itemMatchesFilters).length === 0) {
+    html += `<div class="empty-state"><strong>No items match your filters.</strong><p>Try adjusting your search or filter selections.</p></div>`;
+  }
+
+  container.innerHTML = html;
+  attachRowEvents();
+}
+
+function renderRows(items) {
+  let html = '';
+  items.forEach(item => {
+    const status = getStatus(item);
+    const visible = itemMatchesFilters(item);
+    const isExpanded = state.expanded.has(item.id);
+    const detail = hasDetail(item);
+
+    html += `
+      <tr class="item-row${isExpanded ? ' expanded' : ''}${!visible ? ' filtered-out' : ''}" data-id="${item.id}">
+        <td class="col-leads"><div class="leads-wrap">${renderLeads(item.leads)}</div></td>
+        <td class="col-focus"><span class="focus-tag">${item.focusArea || ''}</span></td>
+        <td class="col-project"><span class="project-name">${item.project || ''}</span></td>
+        <td class="col-action"><span class="action-text">${item.action || ''}</span></td>
+        <td class="col-status">${renderStatusBadge(status)}</td>
+        <td class="col-date"><span class="date-text">${formatDate(item.date)}</span></td>
+        <td class="col-toggle"><span class="toggle-icon${detail ? '' : ' no-detail'}">&#8964;</span></td>
+      </tr>
+      <tr class="detail-row${isExpanded ? ' visible' : ''}" data-detail-id="${item.id}">
+        <td class="detail-cell" colspan="7">
+          <div class="detail-inner">
+            <div class="detail-block">
+              <h4>Notes</h4>
+              ${item.notes ? `<p>${escHtml(item.notes)}</p>` : '<p class="empty">No notes</p>'}
+            </div>
+            <div class="detail-block">
+              <h4>Next Steps</h4>
+              ${item.nextSteps ? `<p>${escHtml(item.nextSteps)}</p>` : '<p class="empty">No next steps</p>'}
+            </div>
+          </div>
+        </td>
+      </tr>
+    `;
+  });
+  return html;
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function attachRowEvents() {
+  document.querySelectorAll('.item-row').forEach(row => {
+    row.addEventListener('click', e => {
+      if (e.target.closest('.status-badge')) return; // handled separately
+      const id = parseInt(row.dataset.id);
+      toggleDetail(id, row);
+    });
+  });
+
+  document.querySelectorAll('.status-badge').forEach(badge => {
+    badge.addEventListener('click', e => {
+      e.stopPropagation();
+      const row = badge.closest('.item-row');
+      const id = parseInt(row.dataset.id);
+      cycleStatus(id, badge, row);
+    });
+  });
+}
+
+function toggleDetail(id, row) {
+  const item = ITEMS.find(i => i.id === id);
+  if (!hasDetail(item)) return;
+
+  const detailRow = document.querySelector(`tr[data-detail-id="${id}"]`);
+  if (!detailRow) return;
+
+  if (state.expanded.has(id)) {
+    state.expanded.delete(id);
+    row.classList.remove('expanded');
+    detailRow.classList.remove('visible');
+  } else {
+    state.expanded.add(id);
+    row.classList.add('expanded');
+    detailRow.classList.add('visible');
+  }
+}
+
+function cycleStatus(id, badge, row) {
+  const item = ITEMS.find(i => i.id === id);
+  const current = getStatus(item);
+  const idx = STATUS_CYCLE.indexOf(current);
+  const next = STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
+
+  setStatus(item, next);
+
+  // Update badge in place
+  badge.className = `status-badge ${STATUS_CLASS[next] || 's-none'}`;
+  badge.textContent = STATUS_LABEL[next] || '—';
+
+  // Re-apply filter visibility
+  const matches = itemMatchesFilters(item);
+  row.classList.toggle('filtered-out', !matches);
+  const detailRow = document.querySelector(`tr[data-detail-id="${id}"]`);
+  if (detailRow && !matches) detailRow.classList.remove('visible');
+
+  // Update stats
+  renderStats();
+  updateMandateStats(item.mandate);
+  updateFilterCount();
+
+  showToast(`Status updated to ${STATUS_LABEL[next] || 'None'}`);
+}
+
+function updateMandateStats(mandateId) {
+  const section = document.querySelector(`[data-mandate="${mandateId}"]`);
+  if (!section) return;
+  const items = ITEMS.filter(i => i.mandate === mandateId);
+  const complete = items.filter(i => getStatus(i) === 'Complete').length;
+  const total = items.length;
+  const pct = total > 0 ? Math.round((complete / total) * 100) : 0;
+  const stats = section.querySelectorAll('.mandate-stat span');
+  if (stats[0]) stats[0].textContent = `${complete}/${total}`;
+  if (stats[1]) stats[1].textContent = `${pct}%`;
+}
+
+function updateFilterCount() {
+  const visible = ITEMS.filter(itemMatchesFilters).length;
+  const el = document.getElementById('filterCount');
+  const isFiltered = state.statusFilter !== 'all' || state.focusFilter !== 'all' || state.leadFilter !== 'all' || state.search;
+  el.textContent = isFiltered ? `${visible} of ${ITEMS.length} items` : '';
+}
+
+// ── FILTERS SETUP ─────────────────────────────────────────────────────────────
+
+function setupFilters() {
+  // Status pills
+  document.querySelectorAll('[data-status]').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('[data-status]').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      state.statusFilter = pill.dataset.status;
+      applyFilters();
+    });
+  });
+
+  // Focus area select
+  const focusSelect = document.getElementById('focusFilter');
+  const focusAreas = [...new Set(ITEMS.map(i => i.focusArea).filter(Boolean))].sort();
+  focusAreas.forEach(f => {
+    const opt = document.createElement('option');
+    opt.value = f;
+    opt.textContent = f;
+    focusSelect.appendChild(opt);
+  });
+  focusSelect.addEventListener('change', () => {
+    state.focusFilter = focusSelect.value;
+    applyFilters();
+  });
+
+  // Lead select
+  const leadSelect = document.getElementById('leadFilter');
+  const allLeads = [...new Set(ITEMS.flatMap(i => i.leads))].sort();
+  allLeads.forEach(l => {
+    const opt = document.createElement('option');
+    opt.value = l;
+    opt.textContent = l;
+    leadSelect.appendChild(opt);
+  });
+  leadSelect.addEventListener('change', () => {
+    state.leadFilter = leadSelect.value;
+    applyFilters();
+  });
+
+  // Search
+  let searchTimer;
+  document.getElementById('searchInput').addEventListener('input', e => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      state.search = e.target.value.trim();
+      applyFilters();
+    }, 150);
+  });
+}
+
+function applyFilters() {
+  // Show/hide rows
+  document.querySelectorAll('.item-row').forEach(row => {
+    const id = parseInt(row.dataset.id);
+    const item = ITEMS.find(i => i.id === id);
+    const matches = itemMatchesFilters(item);
+    row.classList.toggle('filtered-out', !matches);
+    if (!matches) {
+      const detailRow = document.querySelector(`tr[data-detail-id="${id}"]`);
+      if (detailRow) detailRow.classList.remove('visible');
+    }
+  });
+
+  // Show/hide mandate sections
+  MANDATES.forEach(mandate => {
+    const section = document.querySelector(`[data-mandate="${mandate.id}"]`);
+    if (!section) return;
+    const items = ITEMS.filter(i => i.mandate === mandate.id);
+    const anyVisible = items.some(itemMatchesFilters);
+    section.classList.toggle('hidden', !anyVisible);
+  });
+
+  updateFilterCount();
+}
+
+// ── EXPORT ────────────────────────────────────────────────────────────────────
+
+function exportCSV() {
+  const headers = ['Mandate', 'Leads', 'Focus Area', 'Project', 'Action', 'Status', 'As At', 'Notes', 'Next Steps'];
+  const rows = ITEMS.map(item => {
+    const mandate = MANDATES.find(m => m.id === item.mandate);
+    return [
+      `${mandate.id}. ${mandate.title}`,
+      item.leads.join('; '),
+      item.focusArea,
+      item.project,
+      item.action,
+      getStatus(item),
+      item.date,
+      item.notes,
+      item.nextSteps,
+    ].map(v => `"${(v || '').replace(/"/g, '""')}"`).join(',');
+  });
+
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Q4_Studio_Optimization_Punchlist.csv';
+  a.click();
+  showToast('CSV exported');
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+
+setupFilters();
+renderAll();
+</script>
+</body>
+</html>
