@@ -1,8 +1,17 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
 export default function LoginPage() {
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const err = params.get('error')
+    if (err) setErrorMsg(err)
+  }, [])
+
   async function signInWithGoogle() {
     const supabase = createClient()
     await supabase.auth.signInWithOAuth({
@@ -19,6 +28,11 @@ export default function LoginPage() {
         <p className="login-studio">Base</p>
         <h1 className="login-title">Q4 Studio Optimization</h1>
         <p className="login-subtitle">Punch List</p>
+        {errorMsg && (
+          <p style={{ color: '#cc3529', fontSize: '0.75rem', marginBottom: '1rem', wordBreak: 'break-word' }}>
+            Error: {errorMsg}
+          </p>
+        )}
         <button className="google-btn" onClick={signInWithGoogle}>
           <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>

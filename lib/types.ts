@@ -10,6 +10,7 @@ export interface Item {
   notes: string
   next_steps: string
   position: number
+  flagged: boolean
   updated_by_email: string | null
   updated_by_name: string | null
   updated_at: string
